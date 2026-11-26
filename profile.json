@@ -1,0 +1,319 @@
+{
+  "editors": [
+    {
+      "id": "ED_CONTROLLER_ST",
+      "ranges": [
+        {
+          "subset": "0,1",
+          "uom": "25",
+          "names": {
+            "0": "Not Connected",
+            "1": "Connected"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wiim_state",
+      "ranges": [
+        {
+          "uom": "25",
+          "subset": "0,1,2,3",
+          "names": {
+            "0": "Stopped",
+            "1": "Playing",
+            "2": "Paused",
+            "3": "Loading"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wiim_volume",
+      "ranges": [
+        {
+          "uom": "51",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "prec": 0
+        }
+      ]
+    },
+    {
+      "id": "wiim_mute",
+      "ranges": [
+        {
+          "uom": "25",
+          "subset": "0,1",
+          "names": {
+            "0": "Unmuted",
+            "1": "Muted"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wiim_input",
+      "ranges": [
+        {
+          "uom": "25",
+          "subset": "0,1,2,3,4",
+          "names": {
+            "0": "Streaming (Wi-Fi)",
+            "1": "Line-In",
+            "2": "Optical",
+            "3": "Bluetooth",
+            "4": "Other"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wiim_input_sel",
+      "ranges": [
+        {
+          "uom": "25",
+          "subset": "0,1,2,3",
+          "names": {
+            "0": "Streaming (Wi-Fi)",
+            "1": "Line-In",
+            "2": "Optical",
+            "3": "Bluetooth"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wiim_preset",
+      "ranges": [
+        {
+          "uom": "25",
+          "subset": "1,2,3,4,5,6,7,8,9,10,11,12",
+          "names": {
+            "1": "Preset 1",
+            "2": "Preset 2",
+            "3": "Preset 3",
+            "4": "Preset 4",
+            "5": "Preset 5",
+            "6": "Preset 6",
+            "7": "Preset 7",
+            "8": "Preset 8",
+            "9": "Preset 9",
+            "10": "Preset 10",
+            "11": "Preset 11",
+            "12": "Preset 12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wiim_track",
+      "ranges": [
+        {
+          "uom": "25",
+          "subset": "0,1",
+          "names": {
+            "0": "Nothing",
+            "1": "Playing"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wiim_online",
+      "ranges": [
+        {
+          "uom": "25",
+          "subset": "0,1",
+          "names": {
+            "0": "Offline",
+            "1": "Online"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wiim_url",
+      "ranges": [
+        {
+          "uom": "145",
+          "min": 0,
+          "max": 255
+        }
+      ]
+    }
+  ],
+  "nodedefs": [
+    {
+      "id": "controller",
+      "name": "WiiM Player",
+      "properties": [
+        {
+          "id": "ST",
+          "name": "Status",
+          "editor": "ED_CONTROLLER_ST"
+        }
+      ],
+      "cmds": {
+        "sends": [],
+        "accepts": [
+          {
+            "id": "DISCOVER",
+            "name": "Discover",
+            "native": "false",
+            "parameters": []
+          }
+        ]
+      },
+      "links": {
+        "ctl": [],
+        "rsp": []
+      }
+    },
+    {
+      "id": "wiim_player",
+      "name": "WiiM Player",
+      "properties": [
+        {
+          "id": "ST",
+          "name": "Playback",
+          "editor": "wiim_state"
+        },
+        {
+          "id": "SVOL",
+          "name": "Volume",
+          "editor": "wiim_volume"
+        },
+        {
+          "id": "MUTE",
+          "name": "Mute",
+          "editor": "wiim_mute"
+        },
+        {
+          "id": "INPUT",
+          "name": "Input",
+          "editor": "wiim_input"
+        },
+        {
+          "id": "TRACK",
+          "name": "Now Playing",
+          "editor": "wiim_track"
+        },
+        {
+          "id": "ONLINE",
+          "name": "Connection",
+          "editor": "wiim_online"
+        }
+      ],
+      "cmds": {
+        "sends": [],
+        "accepts": [
+          {
+            "id": "PLAY",
+            "name": "Play",
+            "native": "false",
+            "parameters": []
+          },
+          {
+            "id": "PAUSE",
+            "name": "Pause",
+            "native": "false",
+            "parameters": []
+          },
+          {
+            "id": "STOP",
+            "name": "Stop",
+            "native": "false",
+            "parameters": []
+          },
+          {
+            "id": "NEXT",
+            "name": "Next Track",
+            "native": "false",
+            "parameters": []
+          },
+          {
+            "id": "PREV",
+            "name": "Previous Track",
+            "native": "false",
+            "parameters": []
+          },
+          {
+            "id": "SVOL",
+            "name": "Set Volume",
+            "native": "false",
+            "parameters": [
+              {
+                "id": "",
+                "editor": "wiim_volume",
+                "optional": false,
+                "init": "SVOL"
+              }
+            ]
+          },
+          {
+            "id": "MUTE",
+            "name": "Set Mute",
+            "native": "false",
+            "parameters": [
+              {
+                "id": "",
+                "editor": "wiim_mute",
+                "optional": false,
+                "init": "MUTE"
+              }
+            ]
+          },
+          {
+            "id": "INPUT",
+            "name": "Select Input",
+            "native": "false",
+            "parameters": [
+              {
+                "id": "",
+                "editor": "wiim_input_sel",
+                "optional": false
+              }
+            ]
+          },
+          {
+            "id": "PRESET",
+            "name": "Play Preset",
+            "native": "false",
+            "parameters": [
+              {
+                "id": "",
+                "editor": "wiim_preset",
+                "optional": false
+              }
+            ]
+          },
+          {
+            "id": "PLAY_URL",
+            "name": "Play Stream URL",
+            "native": "false",
+            "parameters": [
+              {
+                "id": "",
+                "editor": "wiim_url",
+                "optional": false
+              }
+            ]
+          },
+          {
+            "id": "QUERY",
+            "name": "Query",
+            "native": "false",
+            "parameters": []
+          }
+        ]
+      },
+      "links": {
+        "ctl": [],
+        "rsp": []
+      }
+    }
+  ],
+  "linkdefs": []
+}

@@ -1,0 +1,357 @@
+{
+  "profile": {
+    "editors": [
+      {
+        "id": "ED_CONTROLLER_ST",
+        "ranges": [
+          {
+            "subset": "0,1",
+            "uom": "25",
+            "names": {
+              "0": "Not Connected",
+              "1": "Connected"
+            }
+          }
+        ]
+      },
+      {
+        "id": "wiim_state",
+        "ranges": [
+          {
+            "uom": "25",
+            "subset": "0,1,2,3",
+            "names": {
+              "0": "Stopped",
+              "1": "Playing",
+              "2": "Paused",
+              "3": "Loading"
+            }
+          }
+        ]
+      },
+      {
+        "id": "wiim_volume",
+        "ranges": [
+          {
+            "uom": "51",
+            "min": 0,
+            "max": 100,
+            "step": 1,
+            "prec": 0
+          }
+        ]
+      },
+      {
+        "id": "wiim_mute",
+        "ranges": [
+          {
+            "uom": "25",
+            "subset": "0,1",
+            "names": {
+              "0": "Unmuted",
+              "1": "Muted"
+            }
+          }
+        ]
+      },
+      {
+        "id": "wiim_input",
+        "ranges": [
+          {
+            "uom": "25",
+            "subset": "0,1,2,3,4",
+            "names": {
+              "0": "Streaming (Wi-Fi)",
+              "1": "Line-In",
+              "2": "Optical",
+              "3": "Bluetooth",
+              "4": "Other"
+            }
+          }
+        ]
+      },
+      {
+        "id": "wiim_input_sel",
+        "ranges": [
+          {
+            "uom": "25",
+            "subset": "0,1,2,3",
+            "names": {
+              "0": "Streaming (Wi-Fi)",
+              "1": "Line-In",
+              "2": "Optical",
+              "3": "Bluetooth"
+            }
+          }
+        ]
+      },
+      {
+        "id": "wiim_preset",
+        "ranges": [
+          {
+            "uom": "25",
+            "subset": "1,2,3,4,5,6,7,8,9,10,11,12",
+            "names": {
+              "1": "Preset 1",
+              "2": "Preset 2",
+              "3": "Preset 3",
+              "4": "Preset 4",
+              "5": "Preset 5",
+              "6": "Preset 6",
+              "7": "Preset 7",
+              "8": "Preset 8",
+              "9": "Preset 9",
+              "10": "Preset 10",
+              "11": "Preset 11",
+              "12": "Preset 12"
+            }
+          }
+        ]
+      },
+      {
+        "id": "wiim_track",
+        "ranges": [
+          {
+            "uom": "25",
+            "subset": "0,1",
+            "names": {
+              "0": "Nothing",
+              "1": "Playing"
+            }
+          }
+        ]
+      },
+      {
+        "id": "wiim_online",
+        "ranges": [
+          {
+            "uom": "25",
+            "subset": "0,1",
+            "names": {
+              "0": "Offline",
+              "1": "Online"
+            }
+          }
+        ]
+      },
+      {
+        "id": "wiim_url",
+        "ranges": [
+          {
+            "uom": "145",
+            "min": 0,
+            "max": 255
+          }
+        ]
+      }
+    ],
+    "nodedefs": [
+      {
+        "id": "controller",
+        "name": "WiiM Player",
+        "properties": [
+          {
+            "id": "ST",
+            "name": "Status",
+            "editor": "ED_CONTROLLER_ST"
+          }
+        ],
+        "cmds": {
+          "sends": [],
+          "accepts": [
+            {
+              "id": "DISCOVER",
+              "name": "Discover",
+              "native": "false",
+              "parameters": []
+            }
+          ]
+        },
+        "links": {
+          "ctl": [],
+          "rsp": []
+        }
+      },
+      {
+        "id": "wiim_player",
+        "name": "WiiM Player",
+        "properties": [
+          {
+            "id": "ST",
+            "name": "Playback",
+            "editor": "wiim_state"
+          },
+          {
+            "id": "SVOL",
+            "name": "Volume",
+            "editor": "wiim_volume"
+          },
+          {
+            "id": "MUTE",
+            "name": "Mute",
+            "editor": "wiim_mute"
+          },
+          {
+            "id": "INPUT",
+            "name": "Input",
+            "editor": "wiim_input"
+          },
+          {
+            "id": "TRACK",
+            "name": "Now Playing",
+            "editor": "wiim_track"
+          },
+          {
+            "id": "ONLINE",
+            "name": "Connection",
+            "editor": "wiim_online"
+          }
+        ],
+        "cmds": {
+          "sends": [],
+          "accepts": [
+            {
+              "id": "PLAY",
+              "name": "Play",
+              "native": "false",
+              "parameters": []
+            },
+            {
+              "id": "PAUSE",
+              "name": "Pause",
+              "native": "false",
+              "parameters": []
+            },
+            {
+              "id": "STOP",
+              "name": "Stop",
+              "native": "false",
+              "parameters": []
+            },
+            {
+              "id": "NEXT",
+              "name": "Next Track",
+              "native": "false",
+              "parameters": []
+            },
+            {
+              "id": "PREV",
+              "name": "Previous Track",
+              "native": "false",
+              "parameters": []
+            },
+            {
+              "id": "SVOL",
+              "name": "Set Volume",
+              "native": "false",
+              "parameters": [
+                {
+                  "id": "",
+                  "editor": "wiim_volume",
+                  "optional": false,
+                  "init": "SVOL"
+                }
+              ]
+            },
+            {
+              "id": "MUTE",
+              "name": "Set Mute",
+              "native": "false",
+              "parameters": [
+                {
+                  "id": "",
+                  "editor": "wiim_mute",
+                  "optional": false,
+                  "init": "MUTE"
+                }
+              ]
+            },
+            {
+              "id": "INPUT",
+              "name": "Select Input",
+              "native": "false",
+              "parameters": [
+                {
+                  "id": "",
+                  "editor": "wiim_input_sel",
+                  "optional": false
+                }
+              ]
+            },
+            {
+              "id": "PRESET",
+              "name": "Play Preset",
+              "native": "false",
+              "parameters": [
+                {
+                  "id": "",
+                  "editor": "wiim_preset",
+                  "optional": false
+                }
+              ]
+            },
+            {
+              "id": "PLAY_URL",
+              "name": "Play Stream URL",
+              "native": "false",
+              "parameters": [
+                {
+                  "id": "",
+                  "editor": "wiim_url",
+                  "optional": false
+                }
+              ]
+            },
+            {
+              "id": "QUERY",
+              "name": "Query",
+              "native": "false",
+              "parameters": []
+            }
+          ]
+        },
+        "links": {
+          "ctl": [],
+          "rsp": []
+        }
+      }
+    ],
+    "linkdefs": []
+  },
+  "server_entry": {
+    "name": "WiiM Player",
+    "desc": "Control WiiM (LinkPlay) music streamers: play/pause/next/previous, volume, mute, input, presets 1-12, play a stream URL and see what is playing. Finds the WiiM automatically.",
+    "discover": true,
+    "mdns_enabled": true,
+    "shortPoll": 5,
+    "longPoll": 120,
+    "extra_requirements": [
+      "requests>=2.31.0"
+    ],
+    "customParams": {
+      "wiim_ip": ""
+    }
+  },
+  "readme_body": "Control a WiiM (LinkPlay) music streamer from your eisy: play, pause, next, previous, volume, mute, input selection, presets 1-12, play a stream URL, and see what is playing. The WiiM is found automatically on your network.\n\n## Tested\nDeveloped and tested against a real **WiiM Pro Plus** (firmware Linkplay 4.8), controlled from the eisy.\n\n- Checked directly on the device during development: reading status, volume and mute, the 12 preset names, switching between Optical, Line-In, Bluetooth and Wi-Fi inputs, mute on/off, setting volume, playing a stream URL and stopping it.\n- Checked by the plugin's owner on the live eisy (version 1.0.1): Play, Pause, Next, Previous and Play Preset all work.\n- Not specifically confirmed: how the eisy shows the track name, and stream URLs containing `&`.\n- Other WiiM models (Mini, Pro, Amp, Ultra) were not tested. HDMI, USB and coaxial inputs are not offered.\n\n## Version 1.0.2\nDocumentation only: the README now records the live test results above. No code changes.\n\n## Version 1.0.1\nOn the test WiiM, the first request after it has been idle can take 15 to 20 seconds to be answered (later ones take a fraction of a second). Version 1.0.0 gave up after 8 to 10 seconds, so it could fail to connect. Version 1.0.1 waits up to 30 seconds for connection checks, commands and the first reading, and up to 12 seconds for the regular 5-second checks (a check is skipped, not queued, while a command is running). With this change the plugin connected and read the WiiM's state on the test eisy.\n\n## What you get\n- Playback state (stopped / playing / paused / loading)\n- Volume (0-100%) and mute\n- Current input: Streaming (Wi-Fi), Line-In, Optical, Bluetooth (anything else shows as Other)\n- Now Playing: track title and artist when the source provides them\n- Connection: online / offline\n- Commands: Play, Pause, Stop, Next, Previous, Set Volume, Set Mute, Select Input, Play Preset (1-12, listed by their real names), Play Stream URL, Query\n\n## Finding your WiiM\nThe plugin searches your network for LinkPlay devices (the same family of devices WiiM uses) at startup and when you press **Discover**, and checks each address it finds by asking the device about itself. Found devices are remembered across restarts. If automatic search ever fails, enter the WiiM's IP address in the optional `wiim_ip` setting.\n\nThe way the network search reports results to a plugin is not confirmed on a real eisy; the plugin reads them defensively and logs what it receives. On the test eisy the search always reported an empty list, so automatic search has not yet been seen to find the device; the manual `wiim_ip` setting is the dependable route for now. Tip: also give the WiiM a fixed address (a DHCP reservation) in your router.\n\n## Notes and limits\n- The WiiM's local API uses HTTPS with a self-signed certificate, so the plugin does not verify that certificate. It only talks to devices on your own network.\n- A WiiM that has been idle can take up to about 20 seconds to answer the first request. It is shown Offline only after 3 missed checks in a row.\n- Preset names are shown in the Play Preset list. With several WiiMs the list shows the names read most recently.\n- Stream URLs containing `&` may not play; this was not tested.\n- Polling is every 5 seconds. Event push (UPnP) is not used.\n\n## Setup\nNo setup is needed in most cases. See the settings page for the optional `wiim_ip` field.",
+  "override_bodies": {
+    "start": "    def start(self):\n        import threading\n        import wiim_api\n        wiim_api.ensure_state(self)\n        self.wiim_started = True\n        try:\n            wiim_api.restore_known(self)\n        except Exception:\n            LOGGER.exception('Restoring saved WiiMs failed')\n        threading.Thread(target=wiim_api.startup_discovery, args=(self,), daemon=True).start()\n",
+    "stop": "    def stop(self, *args, **kwargs):\n        self.wiim_stopping = True\n",
+    "discover": "    def discover(self, *args, **kwargs):\n        import threading\n        import wiim_api\n        wiim_api.ensure_state(self)\n        threading.Thread(target=wiim_api.discover_now, args=(self,), daemon=True).start()\n",
+    "shortPoll": "    def shortPoll(self, *args, **kwargs):\n        import wiim_api\n        try:\n            if getattr(self, 'wiim_started', False):\n                wiim_api.poll_all(self)\n        except Exception:\n            LOGGER.exception('WiiM poll failed')\n",
+    "longPoll": "    def longPoll(self, *args, **kwargs):\n        import wiim_api\n        try:\n            if getattr(self, 'wiim_started', False):\n                wiim_api.long_tasks(self)\n        except Exception:\n            LOGGER.exception('WiiM long poll failed')\n",
+    "parameterHandler": "    def parameterHandler(self, params):\n        import threading\n        import wiim_api\n        wiim_api.ensure_state(self)\n        self.wiim_ip = str((params or {}).get('wiim_ip', '') or '').strip()\n        if getattr(self, 'wiim_started', False):\n            threading.Thread(target=wiim_api.add_manual, args=(self,), daemon=True).start()\n",
+    "handle_mdns_results": "    def handle_mdns_results(self, results):\n        import threading\n        import wiim_api\n        wiim_api.ensure_state(self)\n        threading.Thread(target=wiim_api.handle_found, args=(self, results), daemon=True).start()\n"
+  },
+  "node_classes": {
+    "wiim_api": "\"\"\"Helpers for talking to a WiiM (LinkPlay) streamer over its local HTTPS API.\n\nFunctions only (no classes). State lives on the controller object passed in\nas `ctrl`: wiim_nodes, wiim_known, wiim_ip, wiim_started, wiim_stopping,\nwiim_preset_names, persist_dir, poly.\n\nNote: a WiiM that has been idle can take 15-20 s to answer its first request\n(then ~0.1 s). Waits below are sized for that.\n\"\"\"\nimport binascii\nimport json\nimport os\nimport re\nimport threading\nimport time\n\nimport requests\nimport udi_interface\nimport urllib3\n\nLOGGER = udi_interface.LOGGER\nurllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)\n\nSERVICE_TYPE = \"_linkplay._tcp\"\nPRESET_COUNT = 12\nEDITOR_PRESET = \"wiim_preset\"\nINPUT_CMD = {0: \"wifi\", 1: \"line-in\", 2: \"optical\", 3: \"bluetooth\"}\n\n# How long to wait for a sleepy WiiM (seconds).\nSLOW_WAIT = 30\n\n_lock = threading.RLock()\n\n\n# ---- pure helpers ----------------------------------------------------------\ndef _to_int(value, default=0):\n    try:\n        return int(float(str(value).strip()))\n    except (TypeError, ValueError):\n        return default\n\n\ndef decode_hex(value):\n    \"\"\"The WiiM sends titles/artists hex-encoded. Decode them; pass anything else through.\"\"\"\n    if value is None:\n        return \"\"\n    s = str(value).strip()\n    if s and len(s) % 2 == 0 and re.fullmatch(r\"[0-9A-Fa-f]+\", s):\n        try:\n            return binascii.unhexlify(s).decode(\"utf-8\")\n        except (ValueError, UnicodeDecodeError):\n            return s\n    return s\n\n\ndef state_index(status):\n    s = str(status or \"\").strip().lower()\n    if s == \"play\":\n        return 1\n    if s == \"pause\":\n        return 2\n    if s in (\"load\", \"loading\"):\n        return 3\n    return 0\n\n\ndef input_index(mode):\n    \"\"\"Map the device's numeric mode to the input list (0 streaming, 1 line-in, 2 optical, 3 bluetooth, 4 other).\"\"\"\n    m = _to_int(mode, -1)\n    if m == 40:\n        return 1\n    if m == 43:\n        return 2\n    if m == 41:\n        return 3\n    if -1 <= m < 40:\n        return 0\n    return 4\n\n\ndef track_text(status):\n    title = decode_hex(status.get(\"Title\")).strip()\n    artist = decode_hex(status.get(\"Artist\")).strip()\n    if title.lower() == \"unknown\":\n        title = \"\"\n    if artist.lower() == \"unknown\":\n        artist = \"\"\n    if title and artist:\n        text = \"%s - %s\" % (artist, title)\n    else:\n        text = title or artist\n    return text[:100]\n\n\ndef parse_status(status):\n    \"\"\"Turn a getPlayerStatus dict into plain values for the node's properties.\"\"\"\n    status = status or {}\n    volume = max(0, min(100, _to_int(status.get(\"vol\"), 0)))\n    return {\n        \"state\": state_index(status.get(\"status\")),\n        \"volume\": volume,\n        \"mute\": 1 if str(status.get(\"mute\")).strip() == \"1\" else 0,\n        \"input\": input_index(status.get(\"mode\")),\n        \"track\": track_text(status),\n    }\n\n\ndef parse_presets(data):\n    \"\"\"getPresetInfo -> {number: name} for numbers 1..12.\"\"\"\n    names = {}\n    try:\n        for item in (data or {}).get(\"preset_list\") or []:\n            n = _to_int(item.get(\"number\"), 0)\n            if 1 <= n <= PRESET_COUNT:\n                name = str(item.get(\"name\") or \"\").strip() or (\"Preset %d\" % n)\n                names[n] = name[:48]\n    except (AttributeError, TypeError):\n        return {}\n    return names\n\n\ndef extract_ipv4(results):\n    \"\"\"Every plausible IPv4 address found anywhere in a network-search result, in order, no repeats.\n\n    The shape of the platform's search results is not confirmed, so this reads them\n    as plain text. Each candidate is verified against the device afterwards.\n    \"\"\"\n    try:\n        text = json.dumps(results, default=str)\n    except (TypeError, ValueError):\n        text = str(results)\n    found = []\n    for m in re.finditer(r\"(?<![\\d.])(\\d{1,3}(?:\\.\\d{1,3}){3})(?![\\d.])\", text):\n        ip = m.group(1)\n        parts = [int(p) for p in ip.split(\".\")]\n        if any(p > 255 for p in parts):\n            continue\n        if parts[0] in (0, 127) or (parts[0] == 169 and parts[1] == 254):\n            continue\n        if ip not in found:\n            found.append(ip)\n    return found\n\n\n# ---- talking to the device -------------------------------------------------\ndef api(ip, cmd, timeout=SLOW_WAIT, retries=1):\n    \"\"\"GET https://<ip>/httpapi.asp?command=<cmd>. Returns the response text or None.\"\"\"\n    url = \"https://%s/httpapi.asp?command=%s\" % (ip, cmd)\n    for attempt in range(retries + 1):\n        try:\n            r = requests.get(url, timeout=timeout, verify=False)\n            if r.status_code == 200:\n                return r.text\n            LOGGER.debug(\"WiiM %s answered HTTP %s\", ip, r.status_code)\n        except requests.RequestException as e:\n            LOGGER.debug(\"WiiM %s request failed: %s\", ip, e)\n        if attempt < retries:\n            time.sleep(0.5)\n    return None\n\n\ndef api_json(ip, cmd, timeout=SLOW_WAIT, retries=1):\n    text = api(ip, cmd, timeout=timeout, retries=retries)\n    if not text:\n        return None\n    try:\n        data = json.loads(text)\n    except ValueError:\n        return None\n    return data if isinstance(data, dict) else None\n\n\ndef get_status_ex(ip, timeout=SLOW_WAIT, retries=1):\n    \"\"\"Device info, or None if this address does not answer like a LinkPlay/WiiM device.\"\"\"\n    info = api_json(ip, \"getStatusEx\", timeout=timeout, retries=retries)\n    if info and (info.get(\"uuid\") or info.get(\"MAC\")):\n        return info\n    return None\n\n\n# ---- plugin-level state ----------------------------------------------------\ndef ensure_state(ctrl):\n    if not hasattr(ctrl, \"wiim_nodes\"):\n        ctrl.wiim_nodes = {}\n    if not hasattr(ctrl, \"wiim_known\"):\n        ctrl.wiim_known = load_known(ctrl)\n    for attr, default in ((\"wiim_ip\", \"\"), (\"wiim_started\", False),\n                          (\"wiim_stopping\", False), (\"wiim_preset_names\", None)):\n        if not hasattr(ctrl, attr):\n            setattr(ctrl, attr, default)\n\n\ndef _notice(ctrl, key, text):\n    try:\n        if text:\n            ctrl.poly.Notices[key] = text\n        else:\n            ctrl.poly.Notices.delete(key)\n    except Exception as e:  # deleting a missing notice is harmless\n        LOGGER.debug(\"notice %s: %s\", key, e)\n\n\ndef _known_path(ctrl):\n    return os.path.join(getattr(ctrl, \"persist_dir\", None) or \".\", \"wiim_devices.json\")\n\n\ndef load_known(ctrl):\n    try:\n        with open(_known_path(ctrl)) as f:\n            data = json.load(f)\n        return data if isinstance(data, dict) else {}\n    except FileNotFoundError:\n        return {}\n    except Exception:\n        LOGGER.exception(\"Could not read saved WiiM list\")\n        return {}\n\n\ndef save_known(ctrl):\n    path = _known_path(ctrl)\n    tmp = path + \".tmp\"\n    try:\n        with open(tmp, \"w\") as f:\n            json.dump(ctrl.wiim_known, f)\n        os.replace(tmp, path)\n    except Exception:\n        LOGGER.exception(\"Could not save WiiM list\")\n\n\ndef add_player(ctrl, raw_addr, ip, name, mac):\n    \"\"\"Create the node for a WiiM, or update its address if it is already known.\"\"\"\n    from wiim_player import WiimPlayer\n    ensure_state(ctrl)\n    created = False\n    with _lock:\n        addr = ctrl.poly.getValidAddress(raw_addr)\n        node = ctrl.wiim_nodes.get(addr)\n        if node is None:\n            node = WiimPlayer(ctrl.poly, ctrl.address, addr, ctrl.poly.getValidName(name), ip, mac, ctrl)\n            ctrl.poly.addNode(node)\n            ctrl.wiim_nodes[addr] = node\n            created = True\n            LOGGER.info(\"Added WiiM node %s (%s) at %s\", addr, name, ip)\n        elif node.wiim_ip != ip:\n            LOGGER.info(\"WiiM %s moved from %s to %s\", addr, node.wiim_ip, ip)\n            node.wiim_ip = ip\n            node.fails = 0\n        entry = {\"ip\": ip, \"name\": name, \"mac\": mac}\n        if ctrl.wiim_known.get(addr) != entry:\n            ctrl.wiim_known[addr] = entry\n            save_known(ctrl)\n    _notice(ctrl, \"wiim_none\", None)\n    if created:\n        threading.Thread(target=node.first_refresh, daemon=True).start()\n    return node\n\n\ndef register_device(ctrl, ip, info):\n    mac = re.sub(r\"[^0-9a-f]\", \"\", str(info.get(\"MAC\") or \"\").lower())\n    if len(mac) < 12:\n        mac = re.sub(r\"[^0-9a-f]\", \"\", str(info.get(\"uuid\") or \"\").lower())\n    if not mac:\n        LOGGER.warning(\"Device at %s gave no MAC or uuid; skipping it\", ip)\n        return None\n    name = str(info.get(\"DeviceName\") or info.get(\"ssid\") or \"WiiM\")\n    return add_player(ctrl, \"w\" + mac[-12:], ip, name, mac)\n\n\ndef restore_known(ctrl):\n    \"\"\"Re-create nodes for WiiMs found on an earlier run (no network access needed).\"\"\"\n    ensure_state(ctrl)\n    for addr, d in list(ctrl.wiim_known.items()):\n        try:\n            add_player(ctrl, addr, d.get(\"ip\"), d.get(\"name\") or \"WiiM\", d.get(\"mac\") or \"\")\n        except Exception:\n            LOGGER.exception(\"Could not restore WiiM %s\", addr)\n\n\ndef search(ctrl):\n    fn = getattr(ctrl, \"search_mdns\", None)\n    if fn is None:\n        return\n    try:\n        fn(SERVICE_TYPE, None, \"tcp\")\n    except Exception:\n        LOGGER.exception(\"Network search failed to start\")\n\n\ndef handle_found(ctrl, results):\n    \"\"\"Verify every address in a network-search reply and add the ones that answer as a WiiM.\"\"\"\n    ensure_state(ctrl)\n    LOGGER.info(\"WiiM network search reply: %s\", str(results)[:600])\n    for ip in extract_ipv4(results)[:8]:\n        if ctrl.wiim_stopping:\n            return\n        if any(n.wiim_ip == ip and n.fails == 0 for n in list(ctrl.wiim_nodes.values())):\n            continue\n        info = get_status_ex(ip, timeout=SLOW_WAIT, retries=0)\n        if info:\n            register_device(ctrl, ip, info)\n        else:\n            LOGGER.info(\"Address %s from the network search did not answer as a WiiM\", ip)\n\n\ndef add_manual(ctrl):\n    ensure_state(ctrl)\n    ip = str(getattr(ctrl, \"wiim_ip\", \"\") or \"\").strip()\n    if not ip:\n        _notice(ctrl, \"wiim_manual\", None)\n        return\n    if not re.fullmatch(r\"[A-Za-z0-9.\\-]+\", ip):\n        _notice(ctrl, \"wiim_manual\", \"The wiim_ip setting does not look like an IP address: %s\" % ip[:40])\n        return\n    info = get_status_ex(ip, timeout=SLOW_WAIT, retries=1)\n    if not info:\n        _notice(ctrl, \"wiim_manual\", \"Could not reach a WiiM at %s. Check the address, or clear the \"\n                \"setting to use automatic search.\" % ip)\n        return\n    _notice(ctrl, \"wiim_manual\", None)\n    register_device(ctrl, ip, info)\n\n\ndef startup_discovery(ctrl):\n    \"\"\"Manual address first, then a few network searches (a sleeping WiiM can miss the first).\"\"\"\n    ensure_state(ctrl)\n    try:\n        add_manual(ctrl)\n    except Exception:\n        LOGGER.exception(\"Manual WiiM address failed\")\n    waited = 0\n    for delay in (0, 15, 45):\n        time.sleep(max(0, delay - waited))\n        waited = delay\n        if ctrl.wiim_stopping:\n            return\n        if delay and ctrl.wiim_nodes and all(n.fails == 0 for n in list(ctrl.wiim_nodes.values())):\n            break\n        search(ctrl)\n    time.sleep(30)\n    if not ctrl.wiim_nodes and not ctrl.wiim_stopping:\n        _notice(ctrl, \"wiim_none\", \"No WiiM found yet. Make sure it is powered on and on the same network, \"\n                \"then press Discover - or enter its IP address in the wiim_ip setting.\")\n\n\ndef discover_now(ctrl):\n    ensure_state(ctrl)\n    try:\n        add_manual(ctrl)\n    except Exception:\n        LOGGER.exception(\"Manual WiiM address failed\")\n    search(ctrl)\n\n\ndef poll_all(ctrl):\n    ensure_state(ctrl)\n    for node in list(ctrl.wiim_nodes.values()):\n        try:\n            node.poll()\n        except Exception:\n            LOGGER.exception(\"Polling %s failed\", node.address)\n\n\ndef long_tasks(ctrl):\n    ensure_state(ctrl)\n    nodes = list(ctrl.wiim_nodes.values())\n    for node in nodes:\n        try:\n            if node.fails == 0:\n                node.refresh_presets()\n        except Exception:\n            LOGGER.exception(\"Preset refresh for %s failed\", node.address)\n    if ctrl.wiim_started and (not nodes or any(n.fails >= 3 for n in nodes)):\n        search(ctrl)\n\n\ndef update_preset_editor(ctrl, names):\n    \"\"\"Put the device's real preset names into the Play Preset list (only when they changed).\"\"\"\n    ensure_state(ctrl)\n    if not names or names == ctrl.wiim_preset_names:\n        return\n    ctrl.wiim_preset_names = dict(names)\n    shown = {str(n): names.get(n, \"Preset %d\" % n) for n in range(1, PRESET_COUNT + 1)}\n    profile = {\"editors\": [{\"id\": EDITOR_PRESET, \"ranges\": [{\n        \"uom\": \"25\", \"subset\": \",\".join(str(n) for n in range(1, PRESET_COUNT + 1)),\n        \"names\": shown}]}]}\n\n    def _send():\n        try:\n            ctrl.poly.updateJsonProfile(profile, {\"waitResponse\": True})\n            LOGGER.info(\"Preset names updated\")\n        except Exception:\n            LOGGER.exception(\"Could not update the preset names\")\n            ctrl.wiim_preset_names = None\n\n    threading.Thread(target=_send, daemon=True).start()\n",
+    "wiim_player": "\"\"\"WiiM player node for the WiiM Player plugin.\"\"\"\nimport threading\nimport time\n\nimport udi_interface\n\nimport wiim_api\n\nLOGGER = udi_interface.LOGGER\n\nMISSES_BEFORE_OFFLINE = 3\nPOLL_WAIT = 12   # regular 5-second checks: the WiiM is normally awake then\n\n\nclass WiimPlayer(udi_interface.Node):\n    id = \"wiim_player\"\n    drivers = [\n        {'driver': 'ST', 'value': 0, 'uom': 25, 'name': 'Playback'},\n        {'driver': 'SVOL', 'value': 0, 'uom': 51, 'name': 'Volume'},\n        {'driver': 'MUTE', 'value': 0, 'uom': 25, 'name': 'Mute'},\n        {'driver': 'INPUT', 'value': 0, 'uom': 25, 'name': 'Input'},\n        {'driver': 'TRACK', 'value': 0, 'uom': 25, 'name': 'Now Playing'},\n        {'driver': 'ONLINE', 'value': 0, 'uom': 25, 'name': 'Connection'},\n    ]\n\n    def __init__(self, polyglot, primary, address, name, ip, mac, ctrl):\n        super().__init__(polyglot, primary, address, name)\n        self.wiim_ip = ip\n        self.wiim_mac = mac\n        self.wiim_ctrl = ctrl\n        self.fails = 0\n        self._wlock = threading.RLock()\n        self._last_track = None\n        self._online = None\n\n    # ---- reading the device -----------------------------------------------\n    def _set_online(self, value):\n        if self._online != value:\n            self._online = value\n            if value:\n                LOGGER.info(\"%s is online\", self.name)\n            else:\n                LOGGER.warning(\"%s stopped answering at %s\", self.name, self.wiim_ip)\n        self.setDriver('ONLINE', value)\n\n    def _set_track(self, text):\n        changed = text != self._last_track\n        self._last_track = text\n        value = 1 if text else 0\n        try:\n            self.setDriver('TRACK', value, report=True, force=changed, text=text or None)\n        except TypeError:\n            self.setDriver('TRACK', value)\n        if changed and text:\n            LOGGER.info(\"%s now playing: %s\", self.name, text)\n\n    def poll(self, timeout=POLL_WAIT):\n        \"\"\"Read the device once. Returns True if it answered (or if another read/command is already running).\"\"\"\n        # Skip, rather than queue up, when a command or refresh is already talking to the WiiM.\n        # (The lock is re-entrant, so a command that calls poll() itself is never skipped.)\n        if not self._wlock.acquire(blocking=False):\n            return True\n        try:\n            raw = wiim_api.api_json(self.wiim_ip, \"getPlayerStatus\", timeout=timeout, retries=0)\n            if raw is None:\n                self.fails += 1\n                if self.fails >= MISSES_BEFORE_OFFLINE:\n                    self._set_online(0)\n                return False\n            self.fails = 0\n            self._set_online(1)\n            st = wiim_api.parse_status(raw)\n            self.setDriver('ST', st[\"state\"])\n            self.setDriver('SVOL', st[\"volume\"], uom=51)\n            self.setDriver('MUTE', st[\"mute\"])\n            self.setDriver('INPUT', st[\"input\"])\n            self._set_track(st[\"track\"])\n            return True\n        finally:\n            self._wlock.release()\n\n    def refresh_presets(self):\n        data = wiim_api.api_json(self.wiim_ip, \"getPresetInfo\", timeout=wiim_api.SLOW_WAIT, retries=1)\n        names = wiim_api.parse_presets(data)\n        if names:\n            wiim_api.update_preset_editor(self.wiim_ctrl, names)\n\n    def first_refresh(self):\n        try:\n            for _ in range(3):\n                if self.poll(timeout=wiim_api.SLOW_WAIT):\n                    break\n                time.sleep(3)\n            self.refresh_presets()\n        except Exception:\n            LOGGER.exception(\"First refresh of %s failed\", self.address)\n\n    # ---- sending commands --------------------------------------------------\n    def _do(self, cmd, label):\n        with self._wlock:\n            out = wiim_api.api(self.wiim_ip, cmd, timeout=wiim_api.SLOW_WAIT, retries=1)\n            if out is None:\n                LOGGER.error(\"%s: no answer from the WiiM at %s for %s\", self.name, self.wiim_ip, label)\n                return False\n            if out.strip() != \"OK\":\n                LOGGER.warning(\"%s: %s answered %r\", self.name, label, out.strip()[:80])\n            else:\n                LOGGER.info(\"%s: %s ok\", self.name, label)\n            time.sleep(0.8)\n            self.poll()\n            return True\n\n    @staticmethod\n    def _int(command):\n        try:\n            return int(float((command or {}).get('value')))\n        except (TypeError, ValueError):\n            LOGGER.error(\"Command had no usable value: %s\", command)\n            return None\n\n    def cmd_play(self, command=None):\n        self._do(\"setPlayerCmd:resume\", \"play\")\n\n    def cmd_pause(self, command=None):\n        self._do(\"setPlayerCmd:pause\", \"pause\")\n\n    def cmd_stop(self, command=None):\n        self._do(\"setPlayerCmd:stop\", \"stop\")\n\n    def cmd_next(self, command=None):\n        self._do(\"setPlayerCmd:next\", \"next\")\n\n    def cmd_prev(self, command=None):\n        self._do(\"setPlayerCmd:prev\", \"previous\")\n\n    def cmd_volume(self, command=None):\n        v = self._int(command)\n        if v is None:\n            return\n        v = max(0, min(100, v))\n        self._do(\"setPlayerCmd:vol:%d\" % v, \"volume %d\" % v)\n\n    def cmd_mute(self, command=None):\n        v = self._int(command)\n        if v is None:\n            return\n        flag = 1 if v else 0\n        self._do(\"setPlayerCmd:mute:%d\" % flag, \"mute %d\" % flag)\n\n    def cmd_input(self, command=None):\n        v = self._int(command)\n        mode = wiim_api.INPUT_CMD.get(v)\n        if mode is None:\n            LOGGER.error(\"Unknown input choice %s\", v)\n            return\n        self._do(\"setPlayerCmd:switchmode:%s\" % mode, \"input %s\" % mode)\n\n    def cmd_preset(self, command=None):\n        v = self._int(command)\n        if v is None or not 1 <= v <= wiim_api.PRESET_COUNT:\n            LOGGER.error(\"Preset must be 1 to %d, got %s\", wiim_api.PRESET_COUNT, v)\n            return\n        self._do(\"MCUKeyShortClick:%d\" % v, \"preset %d\" % v)\n\n    def cmd_play_url(self, command=None):\n        url = str((command or {}).get('value') or \"\").strip()\n        if not (url.lower().startswith(\"http://\") or url.lower().startswith(\"https://\")):\n            LOGGER.error(\"Play Stream URL needs an address starting with http:// or https://\")\n            return\n        self._do(\"setPlayerCmd:play:%s\" % url, \"play stream\")\n\n    def cmd_query(self, command=None):\n        self.poll()\n        self.refresh_presets()\n\n    commands = {\n        \"PLAY\": cmd_play,\n        \"PAUSE\": cmd_pause,\n        \"STOP\": cmd_stop,\n        \"NEXT\": cmd_next,\n        \"PREV\": cmd_prev,\n        \"SVOL\": cmd_volume,\n        \"MUTE\": cmd_mute,\n        \"INPUT\": cmd_input,\n        \"PRESET\": cmd_preset,\n        \"PLAY_URL\": cmd_play_url,\n        \"QUERY\": cmd_query,\n    }\n"
+  },
+  "tests": {
+    "test_wiim_helpers.py": "import inspect\nimport os\nimport sys\n\nsys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))\n\nimport wiim_api  # noqa: E402\n\n\ndef test_decode_hex():\n    assert wiim_api.decode_hex(\"556E6B6E6F776E\") == \"Unknown\"\n    assert wiim_api.decode_hex(\"\") == \"\"\n    assert wiim_api.decode_hex(None) == \"\"\n    assert wiim_api.decode_hex(\"Hello there\") == \"Hello there\"\n    url = \"https://ice1.somafm.com/groovesalad-128-mp3\"\n    assert wiim_api.decode_hex(url.encode().hex()) == url\n\n\ndef test_state_and_input_mapping():\n    assert wiim_api.state_index(\"play\") == 1\n    assert wiim_api.state_index(\"pause\") == 2\n    assert wiim_api.state_index(\"load\") == 3\n    assert wiim_api.state_index(\"stop\") == 0\n    assert wiim_api.state_index(\"none\") == 0\n    assert wiim_api.input_index(\"43\") == 2\n    assert wiim_api.input_index(\"40\") == 1\n    assert wiim_api.input_index(\"41\") == 3\n    assert wiim_api.input_index(\"10\") == 0\n    assert wiim_api.input_index(\"-1\") == 0\n    assert wiim_api.input_index(\"99\") == 4\n\n\ndef test_parse_status_idle_real_sample():\n    raw = {\"type\": \"0\", \"ch\": \"0\", \"mode\": \"-1\", \"loop\": \"4\", \"eq\": \"0\", \"vendor\": \"\",\n           \"status\": \"none\", \"curpos\": \"0\", \"offset_pts\": \"0\", \"totlen\": \"0\",\n           \"Title\": \"556E6B6E6F776E\", \"Artist\": \"556E6B6E6F776E\", \"Album\": \"556E6B6E6F776E\",\n           \"alarmflag\": \"0\", \"plicount\": \"0\", \"plicurr\": \"0\", \"vol\": \"31\", \"mute\": \"0\"}\n    st = wiim_api.parse_status(raw)\n    assert st == {\"state\": 0, \"volume\": 31, \"mute\": 0, \"input\": 0, \"track\": \"\"}\n\n\ndef test_parse_status_playing_with_artist():\n    raw = {\"mode\": \"43\", \"status\": \"play\", \"vol\": \"250\", \"mute\": \"1\",\n           \"Title\": \"Song\".encode().hex(), \"Artist\": \"Band\".encode().hex()}\n    st = wiim_api.parse_status(raw)\n    assert st[\"state\"] == 1 and st[\"input\"] == 2 and st[\"mute\"] == 1\n    assert st[\"volume\"] == 100\n    assert st[\"track\"] == \"Band - Song\"\n\n\ndef test_parse_presets():\n    data = {\"preset_num\": 12, \"preset_list\": [\n        {\"number\": 1, \"name\": \"WRNR Online\"}, {\"number\": 2, \"name\": \"\"},\n        {\"number\": 13, \"name\": \"too high\"}, {\"number\": \"x\", \"name\": \"bad\"}]}\n    assert wiim_api.parse_presets(data) == {1: \"WRNR Online\", 2: \"Preset 2\"}\n    assert wiim_api.parse_presets(None) == {}\n    assert wiim_api.parse_presets({\"preset_list\": \"nope\"}) == {}\n\n\ndef test_extract_ipv4_finds_addresses_in_any_shape():\n    results = [{\"service_type\": \"_linkplay._tcp\", \"addresses\": [\"192.168.0.149\"],\n                \"txt\": {\"upnp\": \"1.0.0\", \"MAC\": \"9C:B8:B4:36:63:D6\"}}]\n    assert wiim_api.extract_ipv4(results) == [\"192.168.0.149\"]\n    assert wiim_api.extract_ipv4({\"ip\": \"10.0.0.5\", \"other\": \"10.0.0.5\"}) == [\"10.0.0.5\"]\n    assert wiim_api.extract_ipv4(\"host 127.0.0.1 and 169.254.1.1 and 300.1.1.1\") == []\n    assert wiim_api.extract_ipv4(None) == []\n\n\ndef test_api_returns_none_when_unreachable(monkeypatch):\n    def boom(*a, **k):\n        raise wiim_api.requests.ConnectionError(\"nope\")\n    monkeypatch.setattr(wiim_api.requests, \"get\", boom)\n    monkeypatch.setattr(wiim_api.time, \"sleep\", lambda s: None)\n    assert wiim_api.api(\"192.0.2.1\", \"getStatusEx\", timeout=1, retries=1) is None\n    assert wiim_api.get_status_ex(\"192.0.2.1\") is None\n\n\ndef test_default_waits_cover_a_sleepy_wiim():\n    # The WiiM can take 15-20 s to answer after idle; every default must wait longer than that.\n    assert wiim_api.SLOW_WAIT >= 25\n    for fn in (wiim_api.api, wiim_api.api_json, wiim_api.get_status_ex):\n        assert inspect.signature(fn).parameters[\"timeout\"].default >= 25\n\n\ndef test_api_passes_the_long_wait_to_requests(monkeypatch):\n    seen = {}\n\n    class R:\n        status_code = 200\n        text = \"OK\"\n\n    def fake_get(url, timeout=None, verify=None):\n        seen[\"timeout\"] = timeout\n        return R()\n    monkeypatch.setattr(wiim_api.requests, \"get\", fake_get)\n    assert wiim_api.api(\"192.0.2.1\", \"getPlayerStatus\") == \"OK\"\n    assert seen[\"timeout\"] == wiim_api.SLOW_WAIT\n"
+  },
+  "custom_param_docs": "<![CDATA[<h2>WiiM Player setup</h2>\n<p>Most people do not need to change anything here. The plugin looks for your WiiM on your network by itself when it starts, and again whenever you press <b>Discover</b>.</p>\n\n<h3>The one optional setting</h3>\n<ul>\n<li><b>wiim_ip</b> - the IP address of your WiiM, for example <code>192.168.0.149</code>. <b>Leave it empty</b> to use automatic search. Fill it in if automatic search does not find your WiiM.</li>\n</ul>\n\n<h3>Finding the IP address</h3>\n<ul>\n<li>In the <b>WiiM Home</b> app: open your device, then Device Settings, then Device Info.</li>\n<li>Or in your router's list of connected devices - the name looks like <code>WiiM-Pro-Plus-xxxx</code>.</li>\n</ul>\n<p>Tip: reserve that address for the WiiM in your router (a \"DHCP reservation\") so it never changes.</p>\n\n<h3>Good to know</h3>\n<ul>\n<li>The WiiM is checked every 5 seconds. A WiiM that has been idle can take up to about 20 seconds to answer the first time, so the plugin waits up to 30 seconds when connecting, and only shows <b>Offline</b> after 3 missed checks in a row.</li>\n<li>The <b>Play Preset</b> list shows the names of the 12 presets you saved in the WiiM Home app. The names refresh about every 2 minutes. If you have more than one WiiM, the list shows the preset names of whichever WiiM was read last.</li>\n<li><b>Now Playing</b> shows the track title and artist when the source provides them.</li>\n<li><b>Play Stream URL</b> takes an internet radio or audio stream address starting with <code>http://</code> or <code>https://</code>. Addresses containing an <code>&amp;</code> may not work.</li>\n<li>The plugin talks only to your WiiM on your own network. Nothing is sent to the internet by this plugin.</li>\n</ul>]]>",
+  "custom_typed_params": null,
+  "controller_class": "Controller",
+  "controller_module": "plugin",
+  "version": "1.0.2"
+}

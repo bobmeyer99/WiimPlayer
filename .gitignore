@@ -1,0 +1,20 @@
+# secrets / credentials
+.iox_env
+*.key
+*.cert
+*.pem
+*.crt
+# runtime / local state
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+logs/
+persist/
+dist/
+crash.log
+svc.pid
+*.lock
+*.pid
+*.log
+.vscode/

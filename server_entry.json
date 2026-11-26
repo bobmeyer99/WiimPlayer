@@ -1,0 +1,18 @@
+{
+  "name": "WiiM Player",
+  "status": "active",
+  "developer": "b9090@hotmail.com",
+  "author": "BobM",
+  "purchaseOptions": [],
+  "type": "python3",
+  "path": "/usr/home/eisy-ai/generated_plugins/wiim_player",
+  "executable": "main.py",
+  "runAs": "admin",
+  "install": "install.sh",
+  "desc": "Control WiiM (LinkPlay) music streamers: play/pause/next/previous, volume, mute, input, presets 1-12, play a stream URL and see what is playing. Finds the WiiM automatically.",
+  "customParams": "{\"wiim_ip\": \"\"}",
+  "discover": true,
+  "shortPoll": 5,
+  "longPoll": 120,
+  "nsid": "81994dd3-de9e-4c9c-a1af-d045a989c8eb"
+}
