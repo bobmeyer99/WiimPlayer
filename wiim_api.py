@@ -2,17 +2,26 @@
 
 Functions only (no classes). State lives on the controller object passed in
 as `ctrl`: wiim_nodes, wiim_known, wiim_ip, wiim_started, wiim_stopping,
-wiim_preset_names, persist_dir, poly.
+wiim_preset_names, persist_dir, poly, plus the recovery state set up in
+ensure_state().
 
 Note: a WiiM that has been idle can take 15-20 s to answer its first request
 (then ~0.1 s). Waits below are sized for that.
+
+Self-recovery (1.0.3): when a WiiM stops answering (its node has missed
+LOST_AFTER checks in a row) recover() looks for the same device again, matched
+by MAC, first through the platform's network search and then by probing the
+local /24 network(s). The existing node is moved to the new address.
 """
 import binascii
+import ipaddress
 import json
 import os
 import re
+import socket
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import requests
 import udi_interface
@@ -22,12 +31,23 @@ LOGGER = udi_interface.LOGGER
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 SERVICE_TYPE = "_linkplay._tcp"
+# (service type, protocol) spellings tried in turn for the platform's network search.
+# It is not known which one the platform expects; the first one that yields a real
+# WiiM is remembered (ctrl.wiim_good_format) and used from then on.
+SEARCH_FORMATS = (("_linkplay._tcp", "tcp"), ("linkplay", "tcp"), ("_linkplay", "tcp"))
 PRESET_COUNT = 12
 EDITOR_PRESET = "wiim_preset"
 INPUT_CMD = {0: "wifi", 1: "line-in", 2: "optical", 3: "bluetooth"}
 
 # How long to wait for a sleepy WiiM (seconds).
 SLOW_WAIT = 30
+
+# Self-recovery settings.
+LOST_AFTER = 3              # missed checks in a row before a WiiM counts as lost (same as the node's)
+RECOVERY_COOLDOWN = 300     # seconds between automatic recovery attempts
+SCAN_CONNECT_TIMEOUT = 2.0  # seconds to wait for port 443 to accept a connection
+SCAN_WORKERS = 40           # addresses probed at the same time
+SCAN_MAX_HOSTS = 768        # never probe more than this many addresses in one scan (3 x /24)
 
 _lock = threading.RLock()
 
@@ -142,6 +162,80 @@ def extract_ipv4(results):
     return found
 
 
+def device_mac(info):
+    """The device's MAC as 12+ lowercase hex digits (falls back to its uuid), or '' if it gave neither."""
+    info = info or {}
+    mac = re.sub(r"[^0-9a-f]", "", str(info.get("MAC") or "").lower())
+    if len(mac) < 12:
+        mac = re.sub(r"[^0-9a-f]", "", str(info.get("uuid") or "").lower())
+    return mac
+
+
+def same_device(mac_a, mac_b):
+    """True if two MAC strings (any punctuation/case) name the same device, comparing the last 12 hex digits."""
+    a = re.sub(r"[^0-9a-f]", "", str(mac_a or "").lower())[-12:]
+    b = re.sub(r"[^0-9a-f]", "", str(mac_b or "").lower())[-12:]
+    return len(a) == 12 and a == b
+
+
+def private_prefix(ip):
+    """'192.168.0' for a private home-network IPv4 address, else None (public, loopback, link-local, junk)."""
+    try:
+        addr = ipaddress.IPv4Address(str(ip).strip())
+    except ValueError:
+        return None
+    if not addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_unspecified:
+        return None
+    return ".".join(str(addr).split(".")[:3])
+
+
+def local_ip():
+    """This machine's own address on its default network (no packet is actually sent), or None."""
+    s = None
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("192.0.2.1", 9))
+        return s.getsockname()[0]
+    except OSError:
+        return None
+    finally:
+        if s is not None:
+            s.close()
+
+
+def candidate_hosts(ctrl, own_ip=None):
+    """Addresses to probe: the /24 of every known WiiM, then the /24 of this machine. Never this machine itself."""
+    seeds = []
+    for node in list(getattr(ctrl, "wiim_nodes", {}).values()):
+        seeds.append(getattr(node, "wiim_ip", None))
+    for d in list(getattr(ctrl, "wiim_known", {}).values()):
+        seeds.append((d or {}).get("ip"))
+    own = own_ip or local_ip()
+    seeds.append(own)
+    hosts = []
+    prefixes = []
+    for ip in seeds:
+        prefix = private_prefix(ip)
+        if not prefix or prefix in prefixes:
+            continue
+        prefixes.append(prefix)
+        for i in range(1, 255):
+            h = "%s.%d" % (prefix, i)
+            if h != own:
+                hosts.append(h)
+    return hosts[:SCAN_MAX_HOSTS]
+
+
+def next_search_format(ctrl):
+    """The (service type, protocol) to use for the next platform search: the known-good one, else rotate."""
+    good = getattr(ctrl, "wiim_good_format", None)
+    if good:
+        return good
+    n = getattr(ctrl, "wiim_search_n", 0)
+    ctrl.wiim_search_n = n + 1
+    return SEARCH_FORMATS[n % len(SEARCH_FORMATS)]
+
+
 # ---- talking to the device -------------------------------------------------
 def api(ip, cmd, timeout=SLOW_WAIT, retries=1):
     """GET https://<ip>/httpapi.asp?command=<cmd>. Returns the response text or None."""
@@ -178,6 +272,43 @@ def get_status_ex(ip, timeout=SLOW_WAIT, retries=1):
     return None
 
 
+def port_open(ip, port=443, timeout=SCAN_CONNECT_TIMEOUT):
+    """True if something accepts a TCP connection on this address and port within the timeout."""
+    try:
+        with socket.create_connection((ip, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def _probe(ip):
+    """(ip, device info) if this address answers as a LinkPlay/WiiM device, else None."""
+    if not port_open(ip):
+        return None
+    info = get_status_ex(ip, timeout=SLOW_WAIT, retries=0)
+    return (ip, info) if info else None
+
+
+def scan_network(ctrl, hosts=None):
+    """Probe the local network. Returns [(ip, info)] for every address that answers as a WiiM."""
+    if hosts is None:
+        hosts = candidate_hosts(ctrl)
+    found = []
+    if not hosts:
+        return found
+
+    def work(ip):
+        if getattr(ctrl, "wiim_stopping", False):
+            return None
+        return _probe(ip)
+
+    with ThreadPoolExecutor(max_workers=SCAN_WORKERS) as pool:
+        for res in pool.map(work, hosts):
+            if res:
+                found.append(res)
+    return found
+
+
 # ---- plugin-level state ----------------------------------------------------
 def ensure_state(ctrl):
     if not hasattr(ctrl, "wiim_nodes"):
@@ -185,7 +316,10 @@ def ensure_state(ctrl):
     if not hasattr(ctrl, "wiim_known"):
         ctrl.wiim_known = load_known(ctrl)
     for attr, default in (("wiim_ip", ""), ("wiim_started", False),
-                          ("wiim_stopping", False), ("wiim_preset_names", None)):
+                          ("wiim_stopping", False), ("wiim_preset_names", None),
+                          ("wiim_good_format", None), ("wiim_last_format", None),
+                          ("wiim_search_n", 0), ("wiim_recovering", False),
+                          ("wiim_last_recovery", 0.0), ("wiim_lost_text", "")):
         if not hasattr(ctrl, attr):
             setattr(ctrl, attr, default)
 
@@ -256,9 +390,7 @@ def add_player(ctrl, raw_addr, ip, name, mac):
 
 
 def register_device(ctrl, ip, info):
-    mac = re.sub(r"[^0-9a-f]", "", str(info.get("MAC") or "").lower())
-    if len(mac) < 12:
-        mac = re.sub(r"[^0-9a-f]", "", str(info.get("uuid") or "").lower())
+    mac = device_mac(info)
     if not mac:
         LOGGER.warning("Device at %s gave no MAC or uuid; skipping it", ip)
         return None
@@ -277,26 +409,43 @@ def restore_known(ctrl):
 
 
 def search(ctrl):
+    """Ask the platform to search the network (one spelling per call, rotating until one works)."""
     fn = getattr(ctrl, "search_mdns", None)
     if fn is None:
         return
+    ensure_state(ctrl)
+    fmt = next_search_format(ctrl)
+    ctrl.wiim_last_format = fmt
+    LOGGER.info("Asking the system to search the network for %s (%s)", fmt[0], fmt[1])
     try:
-        fn(SERVICE_TYPE, None, "tcp")
+        fn(fmt[0], None, fmt[1])
     except Exception:
         LOGGER.exception("Network search failed to start")
+
+
+def _remember_format(ctrl):
+    """A search reply led to a real WiiM: keep using the spelling that was last sent."""
+    if not getattr(ctrl, "wiim_good_format", None) and getattr(ctrl, "wiim_last_format", None):
+        ctrl.wiim_good_format = ctrl.wiim_last_format
+        LOGGER.info("The system's network search works with %s (%s); using that from now on",
+                    ctrl.wiim_good_format[0], ctrl.wiim_good_format[1])
 
 
 def handle_found(ctrl, results):
     """Verify every address in a network-search reply and add the ones that answer as a WiiM."""
     ensure_state(ctrl)
-    LOGGER.info("WiiM network search reply: %s", str(results)[:600])
+    last = ctrl.wiim_last_format
+    LOGGER.info("WiiM network search reply (to the last search, %s): %s",
+                "%s/%s" % last if last else "?", str(results)[:600])
     for ip in extract_ipv4(results)[:8]:
         if ctrl.wiim_stopping:
             return
         if any(n.wiim_ip == ip and n.fails == 0 for n in list(ctrl.wiim_nodes.values())):
+            _remember_format(ctrl)
             continue
         info = get_status_ex(ip, timeout=SLOW_WAIT, retries=0)
         if info:
+            _remember_format(ctrl)
             register_device(ctrl, ip, info)
         else:
             LOGGER.info("Address %s from the network search did not answer as a WiiM", ip)
@@ -320,6 +469,93 @@ def add_manual(ctrl):
     register_device(ctrl, ip, info)
 
 
+# ---- self-recovery ---------------------------------------------------------
+def lost_nodes(ctrl):
+    """Nodes that have missed LOST_AFTER checks in a row (any, whether or not their MAC is known)."""
+    return [n for n in list(ctrl.wiim_nodes.values()) if n.fails >= LOST_AFTER]
+
+
+def recovery_due(ctrl):
+    """True if a WiiM is lost, no recovery is running, and the last attempt was long enough ago."""
+    ensure_state(ctrl)
+    if ctrl.wiim_stopping or ctrl.wiim_recovering or not lost_nodes(ctrl):
+        return False
+    return (time.time() - ctrl.wiim_last_recovery) >= RECOVERY_COOLDOWN
+
+
+def _update_lost_notice(ctrl):
+    lost = lost_nodes(ctrl)
+    if lost:
+        text = ("%s not answering at %s. The plugin is looking for it on your network. If it stays "
+                "Offline, check that it is powered on and on the same network, press Discover, or "
+                "enter its address in the wiim_ip setting." % (
+                    ", ".join(str(n.name) for n in lost), ", ".join(str(n.wiim_ip) for n in lost)))
+    else:
+        text = ""
+    if text != ctrl.wiim_lost_text:
+        ctrl.wiim_lost_text = text
+        _notice(ctrl, "wiim_lost", text or None)
+
+
+def recover(ctrl, force=False):
+    """Look for lost WiiMs (matched by MAC) and move their nodes to the address they now answer from.
+
+    Asks the platform to search, then probes the local network. With force=True (the Discover
+    button, or a first start where nothing was found) it runs even when nothing is lost, ignores
+    the cooldown, and adds every WiiM it finds. Returns how many lost WiiMs were found again.
+    """
+    ensure_state(ctrl)
+    lost = lost_nodes(ctrl)
+    if not lost and not force:
+        return 0
+    with _lock:
+        if ctrl.wiim_recovering:
+            return 0
+        if not force and (time.time() - ctrl.wiim_last_recovery) < RECOVERY_COOLDOWN:
+            return 0
+        ctrl.wiim_recovering = True
+        ctrl.wiim_last_recovery = time.time()
+    recovered = 0
+    try:
+        if lost:
+            LOGGER.info("Looking for %s (last seen at %s)",
+                        ", ".join(str(n.name) for n in lost), ", ".join(str(n.wiim_ip) for n in lost))
+        else:
+            LOGGER.info("Looking for WiiMs on the network")
+        search(ctrl)
+        found = scan_network(ctrl)
+        LOGGER.info("Network scan: %d address(es) answered as a WiiM: %s", len(found),
+                    ", ".join(ip for ip, _ in found) or "none")
+        for ip, info in found:
+            if ctrl.wiim_stopping:
+                break
+            mac = device_mac(info)
+            match = [n for n in lost if same_device(mac, n.wiim_mac)]
+            if not match and not force:
+                continue
+            try:
+                register_device(ctrl, ip, info)
+            except Exception:
+                LOGGER.exception("Could not register the WiiM found at %s", ip)
+                continue
+            for n in match:
+                recovered += 1
+                LOGGER.info("%s found again at %s", n.name, ip)
+                try:
+                    threading.Thread(target=n.poll, daemon=True).start()
+                except Exception:
+                    LOGGER.debug("could not start an immediate check of %s", n.name)
+        if lost and not recovered:
+            LOGGER.warning("Could not find %s on the network this time",
+                           ", ".join(str(n.name) for n in lost))
+    except Exception:
+        LOGGER.exception("Looking for the lost WiiM failed")
+    finally:
+        ctrl.wiim_recovering = False
+    _update_lost_notice(ctrl)
+    return recovered
+
+
 def startup_discovery(ctrl):
     """Manual address first, then a few network searches (a sleeping WiiM can miss the first)."""
     ensure_state(ctrl)
@@ -338,6 +574,11 @@ def startup_discovery(ctrl):
         search(ctrl)
     time.sleep(30)
     if not ctrl.wiim_nodes and not ctrl.wiim_stopping:
+        try:
+            recover(ctrl, force=True)
+        except Exception:
+            LOGGER.exception("Network scan for a WiiM failed")
+    if not ctrl.wiim_nodes and not ctrl.wiim_stopping:
         _notice(ctrl, "wiim_none", "No WiiM found yet. Make sure it is powered on and on the same network, "
                 "then press Discover - or enter its IP address in the wiim_ip setting.")
 
@@ -348,7 +589,7 @@ def discover_now(ctrl):
         add_manual(ctrl)
     except Exception:
         LOGGER.exception("Manual WiiM address failed")
-    search(ctrl)
+    recover(ctrl, force=True)
 
 
 def poll_all(ctrl):
@@ -358,6 +599,12 @@ def poll_all(ctrl):
             node.poll()
         except Exception:
             LOGGER.exception("Polling %s failed", node.address)
+    try:
+        _update_lost_notice(ctrl)
+        if recovery_due(ctrl):
+            threading.Thread(target=recover, args=(ctrl,), daemon=True).start()
+    except Exception:
+        LOGGER.exception("Recovery check failed")
 
 
 def long_tasks(ctrl):

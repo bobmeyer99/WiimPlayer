@@ -13,6 +13,9 @@ This plugin's development referenced the following licensed source(s). Attributi
 - [GitHub - guipel/wiimremote · GitHub](https://github.com/guipel/wiimremote) -- License: NOASSERTION
 - [wiim2mqtt/ROADMAP.md at master · hobbyquaker/wiim2mqtt · GitHub](https://github.com/hobbyquaker/wiim2mqtt/blob/master/ROADMAP.md) -- License: MIT
 - [pywiim/docs/testing/CURL_HTTPAPI.md at main · mjcumming/pywiim · GitHub](https://github.com/mjcumming/pywiim/blob/main/docs/testing/CURL_HTTPAPI.md) -- License: MIT
+- [pywiim/docs/user/DISCOVERY.md at main · mjcumming/pywiim · GitHub](https://github.com/mjcumming/pywiim/blob/main/docs/user/DISCOVERY.md) -- License: MIT
+- [feat: LinkPlay integration (WiiM, Arylic, Audio Pro...) by guim31 · Pull Request #1 · guim31/gladys-linkplay · GitHub](https://github.com/guim31/gladys-linkplay/pull/1) -- License: Apache-2.0
+- [Release v1.0.1 · guim31/gladys-linkplay · GitHub](https://github.com/guim31/gladys-linkplay/releases/tag/v1.0.1) -- License: Apache-2.0
 
 ## MIT License (this plugin's own code)
 

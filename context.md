@@ -12,3 +12,9 @@ Sources consulted: Nest - Bindings, Get Started  |  Device Access  |  Google
 
 1.0.2: documentation-only. README now records the owner's live test on a real WiiM Pro Plus: Play, Pause, Next, Previous and Play Preset all work. No code, profile or command changes.
 
+## 2026-11-28T13:45:01.998722+00:00
+
+1.0.3: self-recovery. A WiiM that stops answering (3 misses) now raises a banner and is looked for again by MAC: first the platform search (rotating service-name spellings, remembering the one that works), then a throttled (5 min) /24 scan (TCP 443 then getStatusEx). The existing node is moved to the new address; no duplicate. Discover and a first start with nothing found use the scan too. Cause: on the test eisy the WiiM moved .149 -> .154 and the platform bonjour search returned [] every time. No profile or command changes.
+
+Sources consulted: pywiim/docs/user/DISCOVERY.md at main · mjcumming/pywiim · GitHub (MIT), Now playing: support WiiM streamers · Issue #10 · NightOwl-Labs/open-zone · GitHub, feat: LinkPlay integration (WiiM, Arylic, Audio Pro...) by guim31 · Pull Request #1 · guim31/gladys-linkplay · GitHub (Apache-2.0), Release v1.0.1 · guim31/gladys-linkplay · GitHub (Apache-2.0), Is there websocket api documentation for WiiM Pro?, WiiM Amp device "on other networks"? Any way to resolve on Unifi..., App option for fixed IP devices on another network
+
