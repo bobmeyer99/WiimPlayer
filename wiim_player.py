@@ -32,6 +32,7 @@ class WiimPlayer(udi_interface.Node):
         self._wlock = threading.RLock()
         self._last_track = None
         self._online = None
+        self.np_node = None   # the Now Playing node, set by wiim_api.add_now_playing
 
     # ---- reading the device -----------------------------------------------
     def _set_online(self, value):
@@ -54,6 +55,15 @@ class WiimPlayer(udi_interface.Node):
         if changed and text:
             LOGGER.info("%s now playing: %s", self.name, text)
 
+    def _update_now_playing(self, st):
+        child = self.np_node
+        if child is None:
+            return
+        try:
+            child.update(st["state"], st["title"], st["artist"], st["album"])
+        except Exception:
+            LOGGER.exception("Updating the Now Playing node failed")
+
     def poll(self, timeout=POLL_WAIT):
         """Read the device once. Returns True if it answered (or if another read/command is already running)."""
         # Skip, rather than queue up, when a command or refresh is already talking to the WiiM.
@@ -75,6 +85,7 @@ class WiimPlayer(udi_interface.Node):
             self.setDriver('MUTE', st["mute"])
             self.setDriver('INPUT', st["input"])
             self._set_track(st["track"])
+            self._update_now_playing(st)
             return True
         finally:
             self._wlock.release()

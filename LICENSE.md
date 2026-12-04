@@ -16,6 +16,12 @@ This plugin's development referenced the following licensed source(s). Attributi
 - [pywiim/docs/user/DISCOVERY.md at main · mjcumming/pywiim · GitHub](https://github.com/mjcumming/pywiim/blob/main/docs/user/DISCOVERY.md) -- License: MIT
 - [feat: LinkPlay integration (WiiM, Arylic, Audio Pro...) by guim31 · Pull Request #1 · guim31/gladys-linkplay · GitHub](https://github.com/guim31/gladys-linkplay/pull/1) -- License: Apache-2.0
 - [Release v1.0.1 · guim31/gladys-linkplay · GitHub](https://github.com/guim31/gladys-linkplay/releases/tag/v1.0.1) -- License: Apache-2.0
+- [udi_python_interface/API.md at master · UniversalDevicesInc/udi_python_interface · GitHub](https://github.com/UniversalDevicesInc/udi_python_interface/blob/master/API.md) -- License: MIT
+- [udi-presenceUnifi-nodeserver/unifi_poly.py at main · UniversalDevicesInc-PG3/udi-presenceUnifi-nodeserver · GitHub](https://github.com/UniversalDevicesInc-PG3/udi-presenceUnifi-nodeserver/blob/main/unifi_poly.py) -- License: GPL-3.0
+- [GitHub - UniversalDevicesInc/polyglot-v3-nodejs-interface: Node.js module for NodeServers using Polyglot-v3](https://github.com/UniversalDevicesInc/polyglot-v3-nodejs-interface) -- License: MIT
+- [Making node.primary and node.parent consistent · Issue #6 · UniversalDevicesInc/pg3-python-interface · GitHub](https://github.com/UniversalDevicesInc/pg3-python-interface/issues/6) -- License: MIT
+- [GitHub - UniversalDevicesInc/pgc-nodejs-interface: Node.js module for NodeServers using Polyglot cloud (PGC) · GitHub](https://github.com/UniversalDevicesInc/pgc-nodejs-interface) -- License: MIT
+- [GitHub - UniversalDevicesInc/polyglot-v2-nodejs-interface: Node.js module for NodeServers using Polyglot-v2 · GitHub](https://github.com/universaldevicesinc/polyglot-v2-nodejs-interface) -- License: MIT
 
 ## MIT License (this plugin's own code)
 

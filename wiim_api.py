@@ -12,8 +12,18 @@ Self-recovery (1.0.3): when a WiiM stops answering (its node has missed
 LOST_AFTER checks in a row) recover() looks for the same device again, matched
 by MAC, first through the platform's network search and then by probing the
 local /24 network(s). The existing node is moved to the new address.
+
+Now Playing node (1.1.0): each WiiM gets a second node (wiim_nowplaying)
+showing title/artist/album. The eisy screen shows the label of a value, so the
+text is put into the label list (see plan_labels / np_editor).
+The system refused it when it was created as a child of the WiiM node (1.1.0:
+addnode HTTP 400), so since 1.1.1 it is attached to the controller, like the
+WiiM node itself.
+Since 1.1.2 the label text goes through label_safe() ('&' shown as '&amp;amp;' on the
+live screen).
 """
 import binascii
+import html
 import ipaddress
 import json
 import os
@@ -38,6 +48,10 @@ SEARCH_FORMATS = (("_linkplay._tcp", "tcp"), ("linkplay", "tcp"), ("_linkplay", 
 PRESET_COUNT = 12
 EDITOR_PRESET = "wiim_preset"
 INPUT_CMD = {0: "wifi", 1: "line-in", 2: "optical", 3: "bluetooth"}
+
+# Now Playing node: (driver id, editor id) for each text line.
+NP_FIELDS = (("TITLE", "wiim_np_title"), ("ARTIST", "wiim_np_artist"), ("ALBUM", "wiim_np_album"))
+NP_TEXT_MAX = 100
 
 # How long to wait for a sleepy WiiM (seconds).
 SLOW_WAIT = 30
@@ -73,6 +87,27 @@ def decode_hex(value):
     return s
 
 
+def clean_text(value):
+    """A title/artist/album as plain text: decoded, web-page codes (&amp;) turned back into
+    characters, trimmed, 'Unknown' treated as empty, capped."""
+    s = html.unescape(decode_hex(value)).strip()
+    if s.lower() == "unknown":
+        return ""
+    return s[:NP_TEXT_MAX]
+
+
+def label_safe(text):
+    """Text as it is put into a label shown on the eisy screen.
+
+    The screen showed a plain '&' as '&amp;amp;' (something between the plugin and the screen
+    escapes it twice), so '&' becomes 'and' and '<' / '>' become parentheses. Nothing else changes.
+    """
+    s = str(text or "")
+    s = re.sub(r"\s*&\s*", " and ", s)
+    s = s.replace("<", "(").replace(">", ")")
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def state_index(status):
     s = str(status or "").strip().lower()
     if s == "play":
@@ -99,12 +134,8 @@ def input_index(mode):
 
 
 def track_text(status):
-    title = decode_hex(status.get("Title")).strip()
-    artist = decode_hex(status.get("Artist")).strip()
-    if title.lower() == "unknown":
-        title = ""
-    if artist.lower() == "unknown":
-        artist = ""
+    title = clean_text(status.get("Title"))
+    artist = clean_text(status.get("Artist"))
     if title and artist:
         text = "%s - %s" % (artist, title)
     else:
@@ -122,7 +153,48 @@ def parse_status(status):
         "mute": 1 if str(status.get("mute")).strip() == "1" else 0,
         "input": input_index(status.get("mode")),
         "track": track_text(status),
+        "title": clean_text(status.get("Title")),
+        "artist": clean_text(status.get("Artist")),
+        "album": clean_text(status.get("Album")),
     }
+
+
+def plan_labels(texts, slots, names):
+    """Decide what the Now Playing node's text lines should show.
+
+    texts: {driver: text} wanted now ('' = nothing). slots: {driver: 0|1|2} currently shown.
+    names: {driver: {1: text, 2: text}} the label text currently held in slot 1 and 2.
+    A new text goes into the slot that is NOT showing, so the line's value always changes
+    along with its label. The text is first made screen-safe (label_safe). Returns
+    (new_slots, new_names, edited drivers); only the edited drivers need their label list
+    (editor) resent.
+    """
+    new_slots = dict(slots)
+    new_names = {k: dict(v) for k, v in names.items()}
+    edited = []
+    for drv, _editor in NP_FIELDS:
+        text = label_safe(texts.get(drv) or "")
+        cur = slots.get(drv)
+        if not text:
+            new_slots[drv] = 0
+            continue
+        if cur in (1, 2) and names.get(drv, {}).get(cur) == text:
+            continue
+        slot = 2 if cur == 1 else 1
+        held = new_names.setdefault(drv, {1: "-", 2: "-"})
+        held.setdefault(1, "-")
+        held.setdefault(2, "-")
+        held[slot] = text
+        new_slots[drv] = slot
+        edited.append(drv)
+    return new_slots, new_names, edited
+
+
+def np_editor(editor_id, held):
+    """The editor (label list) for one Now Playing text line: 0 = None, 1 and 2 = the two text slots."""
+    held = held or {}
+    return {"id": editor_id, "ranges": [{"uom": "25", "subset": "0,1,2", "names": {
+        "0": "None", "1": str(held.get(1) or "-"), "2": str(held.get(2) or "-")}}]}
 
 
 def parse_presets(data):
@@ -361,6 +433,24 @@ def save_known(ctrl):
         LOGGER.exception("Could not save WiiM list")
 
 
+def add_now_playing(ctrl, node, addr, name):
+    """Create the Now Playing node for a WiiM node (a failure here never affects the WiiM node).
+
+    It is attached to the controller (primary = the controller's address), exactly like the WiiM
+    node itself. In 1.1.0 it was attached to the WiiM node and the system refused it (HTTP 400).
+    """
+    try:
+        from wiim_nowplaying import NowPlaying
+        child_addr = ctrl.poly.getValidAddress("n" + str(addr)[1:])
+        child_name = ctrl.poly.getValidName("%s Now Playing" % name)
+        child = NowPlaying(ctrl.poly, ctrl.address, child_addr, child_name, node)
+        ctrl.poly.addNode(child)
+        node.np_node = child
+        LOGGER.info("Added Now Playing node %s for %s", child_addr, node.address)
+    except Exception:
+        LOGGER.exception("Could not add the Now Playing node for %s", addr)
+
+
 def add_player(ctrl, raw_addr, ip, name, mac):
     """Create the node for a WiiM, or update its address if it is already known."""
     from wiim_player import WiimPlayer
@@ -375,6 +465,7 @@ def add_player(ctrl, raw_addr, ip, name, mac):
             ctrl.wiim_nodes[addr] = node
             created = True
             LOGGER.info("Added WiiM node %s (%s) at %s", addr, name, ip)
+            add_now_playing(ctrl, node, addr, name)
         elif node.wiim_ip != ip:
             LOGGER.info("WiiM %s moved from %s to %s", addr, node.wiim_ip, ip)
             node.wiim_ip = ip

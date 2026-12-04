@@ -36,7 +36,8 @@ def test_parse_status_idle_real_sample():
            "Title": "556E6B6E6F776E", "Artist": "556E6B6E6F776E", "Album": "556E6B6E6F776E",
            "alarmflag": "0", "plicount": "0", "plicurr": "0", "vol": "31", "mute": "0"}
     st = wiim_api.parse_status(raw)
-    assert st == {"state": 0, "volume": 31, "mute": 0, "input": 0, "track": ""}
+    assert st == {"state": 0, "volume": 31, "mute": 0, "input": 0, "track": "",
+                  "title": "", "artist": "", "album": ""}
 
 
 def test_parse_status_playing_with_artist():
@@ -46,6 +47,34 @@ def test_parse_status_playing_with_artist():
     assert st["state"] == 1 and st["input"] == 2 and st["mute"] == 1
     assert st["volume"] == 100
     assert st["track"] == "Band - Song"
+
+
+def test_parse_status_returns_title_artist_album_separately():
+    raw = {"status": "play", "vol": "20", "mute": "0", "mode": "10",
+           "Title": "Song".encode().hex(), "Artist": "Band".encode().hex(),
+           "Album": "The Record".encode().hex()}
+    st = wiim_api.parse_status(raw)
+    assert (st["title"], st["artist"], st["album"]) == ("Song", "Band", "The Record")
+    only_title = wiim_api.parse_status({"status": "play", "Title": "Radio One", "Artist": "556E6B6E6F776E"})
+    assert (only_title["title"], only_title["artist"], only_title["album"]) == ("Radio One", "", "")
+    assert only_title["track"] == "Radio One"
+
+
+def test_clean_text_caps_and_ignores_unknown():
+    assert wiim_api.clean_text(None) == ""
+    assert wiim_api.clean_text("  ") == ""
+    assert wiim_api.clean_text("unknown") == ""
+    assert len(wiim_api.clean_text("x" * 500)) == wiim_api.NP_TEXT_MAX
+
+
+def test_clean_text_turns_web_page_codes_back_into_characters():
+    # Seen on the live WiiM: the title arrived as "Ex`s &amp; Oh`s".
+    assert wiim_api.clean_text("Ex`s &amp; Oh`s") == "Ex`s & Oh`s"
+    assert wiim_api.clean_text("Ex`s &amp; Oh`s".encode().hex()) == "Ex`s & Oh`s"
+    assert wiim_api.clean_text("Rock &quot;n&quot; Roll &#39;99") == "Rock \"n\" Roll '99"
+    assert wiim_api.clean_text("Plain text") == "Plain text"
+    st = wiim_api.parse_status({"status": "play", "Title": "Ex`s &amp; Oh`s", "Artist": "Elle King"})
+    assert st["title"] == "Ex`s & Oh`s" and st["track"] == "Elle King - Ex`s & Oh`s"
 
 
 def test_parse_presets():

@@ -9,7 +9,7 @@
   "executable": "main.py",
   "runAs": "admin",
   "install": "install.sh",
-  "desc": "Control WiiM (LinkPlay) music streamers: play/pause/next/previous, volume, mute, input, presets 1-12, play a stream URL and see what is playing. Finds the WiiM automatically, and finds it again if its network address changes.",
+  "desc": "Control WiiM (LinkPlay) music streamers: play/pause/next/previous, volume, mute, input, presets 1-12, play a stream URL and see what is playing, with a Now Playing node showing title, artist and album. Finds the WiiM automatically, and finds it again if its network address changes.",
   "customParams": "{\"wiim_ip\": \"\"}",
   "discover": true,
   "shortPoll": 5,

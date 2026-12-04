@@ -142,6 +142,48 @@
           "max": 255
         }
       ]
+    },
+    {
+      "id": "wiim_np_title",
+      "ranges": [
+        {
+          "uom": "25",
+          "subset": "0,1,2",
+          "names": {
+            "0": "None",
+            "1": "-",
+            "2": "-"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wiim_np_artist",
+      "ranges": [
+        {
+          "uom": "25",
+          "subset": "0,1,2",
+          "names": {
+            "0": "None",
+            "1": "-",
+            "2": "-"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wiim_np_album",
+      "ranges": [
+        {
+          "uom": "25",
+          "subset": "0,1,2",
+          "names": {
+            "0": "None",
+            "1": "-",
+            "2": "-"
+          }
+        }
+      ]
     }
   ],
   "nodedefs": [
@@ -308,6 +350,40 @@
             "parameters": []
           }
         ]
+      },
+      "links": {
+        "ctl": [],
+        "rsp": []
+      }
+    },
+    {
+      "id": "wiim_nowplaying",
+      "name": "Now Playing",
+      "properties": [
+        {
+          "id": "ST",
+          "name": "Playback",
+          "editor": "wiim_state"
+        },
+        {
+          "id": "TITLE",
+          "name": "Title",
+          "editor": "wiim_np_title"
+        },
+        {
+          "id": "ARTIST",
+          "name": "Artist",
+          "editor": "wiim_np_artist"
+        },
+        {
+          "id": "ALBUM",
+          "name": "Album",
+          "editor": "wiim_np_album"
+        }
+      ],
+      "cmds": {
+        "sends": [],
+        "accepts": []
       },
       "links": {
         "ctl": [],
